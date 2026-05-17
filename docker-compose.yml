@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+
+  backend1:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && SERVER_NAME=backend1 PORT=3000 npm start"
+
+  backend2:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && SERVER_NAME=backend2 PORT=3000 npm start"
+
+  backend3:
+    image: node:18
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    command: sh -c "npm install && SERVER_NAME=backup_backend PORT=3000 npm start"
+
+  nginx:
+    image: nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+
+  haproxy:
+    image: haproxy:latest
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    depends_on:
+      - backend1
+      - backend2
